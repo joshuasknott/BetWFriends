@@ -16,7 +16,7 @@
     "audit:screens": "node scripts/audit-screens.mjs"
   },
   "dependencies": {
-    "@convex-dev/auth": "^0.0.94",
+    "@convex-dev/auth": "^0.0.100",
     "@stripe/stripe-js": "^9.8.0",
     "clsx": "^2.1.1",
     "convex": "^1.41.0",
