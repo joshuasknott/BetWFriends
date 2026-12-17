@@ -1,10 +1,10 @@
-# BetWFriends
+# ![BetWFriends — Private groups · Everyday wagers](.github/readme-cover.svg)
 
 **Bet on life, with your mates.**
 
-BetWFriends is a friends-only social betting app for low-stakes everyday wagers.
-Groups create private betting circles, place stakes from an internal wallet, and
-settle outcomes transparently. No bookmaker. No house edge. No rake.
+Friends aged 18 and over can open a private circle, choose a side and follow a wager from the initial stake to settlement. The app tracks stakes in an internal wallet. Mock funding and live Stripe payments are separate modes.
+
+[Features](#features) · [Quick Start](#quick-start) · [Environment](#environment) · [Testing](#testing)
 
 ## Features
 
