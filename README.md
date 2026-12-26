@@ -149,7 +149,40 @@ pnpm run test:e2e       # Playwright E2E (desktop + mobile viewports)
 Unit tests cover: betting payout logic, money/time utilities, validation schemas,
 leaderboard computation, and environment helpers.
 
-E2E tests cover: authentication, group navigation, wallet, profile, legal pages.
+### Isolated browser tests
+
+After installing dependencies, run the same suite as PR CI with
+
+```bash
+pnpm exec playwright install chromium
+pnpm run test:e2e --project=chromium-desktop
+```
+
+Playwright starts fresh loopback servers for Next.js (3100) and a read-only
+Convex HTTP fixture (3219). Leave both ports free. No .env, Convex account,
+deployment, seed command or Stripe keys are needed. The test configuration
+overrides ambient backend URLs and forces mock payments. The fixture handles
+the demo login and authenticated reads only. It rejects payment actions and
+mutations. Browser tests exercise the real Next.js auth proxy, cookies,
+route protection, group navigation, wallet, profile and legal pages.
+They block external browser traffic and skip remote marketing images.
+They do not validate hosted auth, subscriptions or backend accounting.
+
+### Trusted integration
+
+The separate **Disposable Convex integration** workflow runs manually on
+`main` in this repository. Use a protected GitHub environment named
+`disposable-convex` restricted to trusted maintainers and main. Set its
+`DISPOSABLE_CONVEX_NAME` variable to the deployment name alone. Before
+dispatch, verify in Convex that the target is disposable, contains only
+synthetic data, uses mock payments and has no Stripe keys. Confirm that
+same name in the dispatch input. A hostname alone cannot prove disposability.
+
+The deployment must already contain the app functions and demo login,
+Saturday Squad with six members, and Josh's £33.00 wallet with activity.
+The workflow signs in against that backend and runs the browser journey.
+It takes no deploy key and never deploys, wipes, seeds or submits payments.
+Never point it at production or a shared development deployment.
 
 ## Legal & Responsible Play
 

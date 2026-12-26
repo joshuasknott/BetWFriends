@@ -1,0 +1,46 @@
+name: Disposable Convex integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      disposable_deployment:
+        description: Confirm the exact name of the disposable, pre-seeded, mock-only Convex deployment
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    if: github.repository == 'joshuasknott/BetWFriends' && github.ref == 'refs/heads/main'
+    environment: disposable-convex
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Test existing disposable deployment
+        env:
+          DISPOSABLE_CONVEX_NAME: ${{ vars.DISPOSABLE_CONVEX_NAME }}
+          CONFIRMED_DISPOSABLE_NAME: ${{ inputs.disposable_deployment }}
+        run: pnpm exec playwright test --config=playwright.integration.config.ts --project=chromium-desktop
