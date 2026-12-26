@@ -16,15 +16,15 @@
     "audit:screens": "node scripts/audit-screens.mjs"
   },
   "dependencies": {
-    "@convex-dev/auth": "^0.0.94",
+    "@convex-dev/auth": "^0.0.100",
     "@stripe/stripe-js": "^9.8.0",
     "clsx": "^2.1.1",
-    "convex": "^1.41.0",
-    "next": "16.2.9",
+    "convex": "^1.48.0",
+    "next": "16.4.5",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "stripe": "^22.2.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
