@@ -6,10 +6,9 @@ on:
   pull_request:
     branches: [main]
 
-# The Convex deployment URL + deploy key are needed to run the backend.
-# Configure these as repository secrets:
-#   CONVEX_DEPLOYMENT  — e.g. "https://happy-animal-123.convex.cloud"
-#   CONVEX_DEPLOY_KEY  — a deploy key for the (preview) deployment
+permissions:
+  contents: read
+
 jobs:
   lint-typecheck-test:
     name: Lint, Type Check & Unit Tests
@@ -17,6 +16,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -44,7 +45,7 @@ jobs:
       - name: Build
         run: pnpm run build
         env:
-          NEXT_PUBLIC_CONVEX_URL: ${{ secrets.NEXT_PUBLIC_CONVEX_URL }}
+          NEXT_PUBLIC_CONVEX_URL: http://127.0.0.1:3219
           PAYMENT_MODE: "mock"
 
   e2e:
@@ -54,6 +55,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -69,22 +72,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Push Convex functions & seed
-        run: |
-          pnpm exec convex deploy
-          pnpm run seed
-        env:
-          CONVEX_DEPLOYMENT: ${{ secrets.CONVEX_DEPLOYMENT }}
-          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
-
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      - name: Run E2E tests with isolated fixtures
         run: pnpm run test:e2e --project=chromium-desktop
-        env:
-          NEXT_PUBLIC_CONVEX_URL: ${{ secrets.NEXT_PUBLIC_CONVEX_URL }}
-          PAYMENT_MODE: "mock"
 
       - name: Upload test results
         if: always()

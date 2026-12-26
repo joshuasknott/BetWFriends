@@ -1,9 +1,21 @@
 import { test, expect } from "@playwright/test";
 
-/**
- * E2E happy path: the full user journey from landing to settling a bet.
- * Runs against desktop, mobile-chrome, and mobile-safari projects.
- */
+// Keep the image optimizer from fetching external marketing photos. In fixture
+// mode only Next.js may receive browser traffic, including WebSockets.
+test.beforeEach(async ({ context, baseURL }, testInfo) => {
+  const isolated = testInfo.config.metadata.backend !== "integration";
+  await context.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/_next/image" || (isolated && url.origin !== baseURL)) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  if (isolated) {
+    await context.routeWebSocket((url) => url.origin !== baseURL?.replace("http:", "ws:"),
+      (socket) => socket.close());
+  }
+});
 
 test.describe("Unauthenticated experience", () => {
   test("landing page loads and shows CTA", async ({ page }) => {
@@ -31,8 +43,6 @@ test.describe("Unauthenticated experience", () => {
 
 test.describe("Authenticated journey", () => {
   test.beforeEach(async ({ page }) => {
-    // Visit landing to get CSRF cookie, then log in
-    await page.goto("/");
     await page.goto("/login");
     await page.fill('[name="email"]', "josh@example.com");
     await page.fill('[name="password"]', "password");
@@ -59,7 +69,9 @@ test.describe("Authenticated journey", () => {
   test("wallet shows balance and transactions", async ({ page }) => {
     await page.goto("/wallet");
     await expect(page.getByText(/Your balance/i)).toBeVisible();
-    await expect(page.getByText(/£33\.00/i)).toBeVisible();
+    await expect(page.getByRole("main").getByText("£33.00", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Demo mode/)).toBeVisible();
+    await expect(page.getByRole("main").getByRole("listitem").first()).toBeVisible();
   });
 
   test("profile shows stats", async ({ page }) => {
